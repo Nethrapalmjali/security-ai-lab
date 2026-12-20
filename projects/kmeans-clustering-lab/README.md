@@ -1,4 +1,4 @@
-# K-Means Clustering Lab
+# K-Means Lab with an Elbow Plot
 
 Interactive, step-by-step visualiser for k-means clustering. Runs 100% client-side (vanilla JS, canvas + SVG, no dependencies).
 

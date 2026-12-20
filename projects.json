@@ -22,9 +22,9 @@
   },
   {
     "slug": "kmeans-lab",
-    "title": "K-Means Clustering Lab",
+    "title": "K-Means Lab with CSV Import",
     "category": "AI",
-    "description": "Step through k-means clustering with k-means++ seeding, elbow and silhouette analysis, click-to-add points and CSV import, entirely in the browser.",
+    "description": "Paste two columns of CSV data or draw points on the canvas. Compare inertia and silhouette scores for up to eight clusters in a table.",
     "date": "2026-11-13"
   },
   {
@@ -50,9 +50,9 @@
   },
   {
     "slug": "kmeans-clustering-lab",
-    "title": "K-Means Clustering Lab",
+    "title": "K-Means Lab with an Elbow Plot",
     "category": "AI",
-    "description": "Step through k-means clustering interactively, compare random vs k-means++ initialisation and pick k with the elbow method and silhouette score.",
+    "description": "Step through centroid updates on sample datasets, then plot inertia against the number of clusters to look for an elbow.",
     "date": "2026-11-17"
   },
   {

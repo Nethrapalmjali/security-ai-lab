@@ -1,4 +1,4 @@
-# K-Means Clustering Lab
+# K-Means Lab with CSV Import
 
 Interactive, step-by-step k-means clustering that runs 100% in the browser (vanilla JS, no dependencies).
 
