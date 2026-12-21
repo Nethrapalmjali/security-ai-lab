@@ -1,6 +1,8 @@
 // Byte-level Byte Pair Encoding (BPE), the tokenizer family used by GPT-style LLMs.
 const enc = new TextEncoder();
-const dec = new TextDecoder("utf-8", { fatal: false });
+// Decode token bytes as data, so a leading U+FEFF is preserved instead of consumed as a file marker.
+const dec = new TextDecoder("utf-8", { ignoreBOM: true });
+const labelDecoder = new TextDecoder("utf-8", { ignoreBOM: true, fatal: true });
 
 export function utf8(str) { return Array.from(enc.encode(str)); }
 
@@ -76,9 +78,10 @@ export function decode(ids, model) {
 // Printable label for a token: spaces -> ·, newline -> ↵, partial UTF-8 bytes -> <0xNN>.
 export function label(id, model) {
   const bytes = model.vocab[id];
-  const s = new TextDecoder("utf-8", { fatal: true });
   try {
-    return s.decode(new Uint8Array(bytes)).replace(/ /g, "·").replace(/\n/g, "↵").replace(/\t/g, "⇥");
+    return labelDecoder.decode(new Uint8Array(bytes))
+      .replace(/\uFEFF/g, "<U+FEFF>")
+      .replace(/ /g, "·").replace(/\n/g, "↵").replace(/\t/g, "⇥");
   } catch {
     return bytes.map(b => "<0x" + b.toString(16).toUpperCase().padStart(2, "0") + ">").join("");
   }

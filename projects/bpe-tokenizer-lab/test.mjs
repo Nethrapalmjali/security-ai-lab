@@ -22,6 +22,18 @@ const model = train(corpus, 40);
 for (const t of ["the cat", "unseen WORDS 123 !?", "héllo wörld 日本語 🚀", "", "  \n\t x"]) {
   assert.equal(decode(encode(t, model), model), t);
 }
+
+// A leading U+FEFF is part of the input, whether split across bytes or merged.
+const bom = "\uFEFF";
+const bomModel = train(bom + "a" + bom + "b", 2);
+for (let k = 0; k <= bomModel.merges.length; k++) {
+  const text = bom + "hello";
+  assert.equal(decode(encode(text, bomModel, k), bomModel), text);
+}
+const bomIds = encode(bom, bomModel);
+assert.equal(bomIds.length, 1);
+assert.equal(label(bomIds[0], bomModel), "<U+FEFF>");
+
 // More merges never increase token count; vocab size = 256 + merges
 let prev = Infinity;
 for (let k = 0; k <= model.merges.length; k++) {
