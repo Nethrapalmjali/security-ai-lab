@@ -93,8 +93,11 @@ export function predictPath(node, x, names) {
   }
   return { label: node.label, path, counts: node.counts };
 }
-export const condition = (node, names) => node.kind === 'num'
-  ? `${names[node.feature]} <= ${+node.threshold.toFixed(4)}` : `${names[node.feature]} == ${node.threshold}`;
+export function condition(node, names, yes = true) {
+  const op = node.kind === 'num' ? (yes ? '<=' : '>') : (yes ? '==' : '!=');
+  // Show the exact threshold used by predict(), even for closely spaced values.
+  return `${names[node.feature]} ${op} ${node.threshold}`;
+}
 
 export function accuracy(tree, X, y) {
   if (!X.length) return NaN;
@@ -118,8 +121,7 @@ export function toRules(tree, names) {
   (function walk(n, conds) {
     if (!n.left) { out.push(`IF ${conds.length ? conds.join(' AND ') : 'always'} THEN ${n.label}  (n=${n.n})`); return; }
     walk(n.left, [...conds, condition(n, names)]);
-    const neg = n.kind === 'num' ? `${names[n.feature]} > ${+n.threshold.toFixed(4)}` : `${names[n.feature]} != ${n.threshold}`;
-    walk(n.right, [...conds, neg]);
+    walk(n.right, [...conds, condition(n, names, false)]);
   })(tree, []);
   return out;
 }
