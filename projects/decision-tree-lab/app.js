@@ -155,7 +155,10 @@ function drawTree(tree, d) {
     svg.append(el('rect', { x, y, width: W, height: H, rx: 6, fill: '#161b22', stroke: leaf ? col(n.label) : '#58a6ff', 'stroke-width': leaf ? 2.5 : 1.2 }));
     const head = leaf ? `→ ${n.label}` : T.condition(n, d.names);
     const cut = s => s.length > 22 ? s.slice(0, 21) + '…' : s;
-    svg.append(el('text', { x: x + W / 2, y: y + 20, fill: leaf ? col(n.label) : '#e6edf3', 'font-size': 12, 'font-weight': 700, 'text-anchor': 'middle' }, cut(head)));
+    const shortHead = cut(head);
+    const heading = el('text', { x: x + W / 2, y: y + 20, fill: leaf ? col(n.label) : '#e6edf3', 'font-size': 12, 'font-weight': 700, 'text-anchor': 'middle' }, shortHead);
+    if (shortHead !== head) heading.prepend(el('title', {}, head));
+    svg.append(heading);
     svg.append(el('text', { x: x + W / 2, y: y + 38, fill: '#8b949e', 'font-size': 11, 'text-anchor': 'middle' }, cut(Object.entries(n.counts).map(([k, v]) => `${k}:${v}`).join(' '))));
     svg.append(el('text', { x: x + W / 2, y: y + 54, fill: '#8b949e', 'font-size': 11, 'text-anchor': 'middle' }, `n=${n.n}  imp=${n.impurity.toFixed(2)}`));
     if (n.left) { draw(n.left); draw(n.right); }

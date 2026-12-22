@@ -28,6 +28,16 @@ assert.equal(T.depth(t), 1); assert.equal(T.leaves(t), 2);
 assert.equal(T.toRules(t, d.names).length, 2);
 assert.equal(T.importance(t, d.names)[0].value, 1);
 
+// Rounding the midpoint to four decimals would put both samples above the displayed split.
+const fine = T.buildTree([[0.00001], [0.00003]], ['low', 'high'], ['num']);
+assert.equal(fine.threshold, 0.00002);
+assert.deepEqual(T.toRules(fine, ['x']), [
+  'IF x <= 0.00002 THEN low  (n=1)',
+  'IF x > 0.00002 THEN high  (n=1)'
+]);
+assert.deepEqual(T.predictPath(fine, [fine.threshold], ['x']).path, ['x <= 0.00002 → yes']);
+assert.deepEqual(T.predictPath(fine, [0.00003], ['x']).path, ['x <= 0.00002 → no']);
+
 // categorical: needs depth 2 (out=1 only when u==b and v==p)
 const xr = [['a', 'p', '0'], ['a', 'q', '0'], ['b', 'p', '1'], ['b', 'q', '0'], ['a', 'p', '0'], ['b', 'q', '0'], ['a', 'q', '0'], ['b', 'p', '1']];
 const dx = T.prepare(['u', 'v', 'out'], xr, 2);
