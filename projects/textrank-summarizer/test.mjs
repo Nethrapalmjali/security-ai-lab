@@ -5,6 +5,16 @@ assert.deepEqual(splitSentences("Hello world. How are you? Fine!"), ["Hello worl
 assert.equal(splitSentences("Dr. Smith went home. He slept.").length, 2);
 assert.equal(splitSentences("   ").length, 0);
 assert.equal(splitSentences("No terminator here").length, 1);
+
+// Periods inside numbers belong to the sentence, even next to a final period.
+assert.deepEqual(splitSentences("Dr. Rao measured a shift from -1.5 to 0.25. The test ended."), [
+  "Dr. Rao measured a shift from -1.5 to 0.25.", "The test ended."
+]);
+assert.deepEqual(splitSentences("The version is 2.1.3. Is it current?"), ["The version is 2.1.3.", "Is it current?"]);
+const metric = "Accuracy reached 92.37%.";
+const summary = summarize(metric, 1);
+assert.equal(summary.sentences[summary.picked[0]], metric);
+
 assert.ok(!tokens("The cats are running").includes("the"));
 assert.deepEqual(tokens("cats running"), ["cat", "runn"]);
 assert.equal(similarity(["a1", "b1"], ["c1", "d1"]), 0);
