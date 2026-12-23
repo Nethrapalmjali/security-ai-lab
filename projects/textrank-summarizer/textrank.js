@@ -2,11 +2,13 @@
 
 export const STOP = new Set(("a an and are as at be by for from has have he her his i in is it its of on or she that the their they this to was we were will with you your not but if so than then there these those which who what when where while about into over under also can could would should do does did been being am our us them him my me no yes").split(" "));
 
-/** Split text into sentences, keeping common abbreviations intact. */
+/** Split text into sentences, keeping common abbreviations and decimal numbers intact. */
 export function splitSentences(text) {
   const t = text.replace(/\s+/g, " ").trim();
   if (!t) return [];
-  const prot = t.replace(/\b(Mr|Mrs|Ms|Dr|Prof|Sr|Jr|St|vs|etc|e\.g|i\.e|U\.S|No)\./g, (m) => m.replace(/\./g, "\u0000"));
+  const prot = t
+    .replace(/\b(Mr|Mrs|Ms|Dr|Prof|Sr|Jr|St|vs|etc|e\.g|i\.e|U\.S|No)\./g, (m) => m.replace(/\./g, "\u0000"))
+    .replace(/(\d)\.(?=\d)/g, "$1\u0000");
   const parts = prot.match(/[^.!?]+(?:[.!?]+["')\]]*|$)/g) || [];
   return parts.map((s) => s.replace(/\u0000/g, ".").trim()).filter((s) => /\w/.test(s));
 }
