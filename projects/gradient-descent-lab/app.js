@@ -1,4 +1,4 @@
-import { SURFACES, OPTIMIZERS, createOptimizer, nearestMinimum } from './opt.js';
+import { SURFACES, OPTIMIZERS, createOptimizer, nearestMinimum, createHeatmapSampler } from './opt.js';
 const $ = id => document.getElementById(id);
 const cv = $('cv'), ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
 let surfKey = 'bowl', start = [...SURFACES.bowl.start], racers = [], playing = false, bg = null;
@@ -26,10 +26,11 @@ function loadDefaults() { for (const k in OPTIMIZERS) { rates[k] = S().lr[k]; $(
 
 function drawBackground() {
   const s = S(), N = 140, img = ctx.createImageData(N, N), vals = new Float64Array(N * N);
+  const sample = createHeatmapSampler(s);
   let lo = Infinity, hi = -Infinity;
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     const x = s.domain[0] + (i + .5) / N * (s.domain[1] - s.domain[0]), y = s.domain[3] - (j + .5) / N * (s.domain[3] - s.domain[2]);
-    const v = Math.log1p(Math.max(0, s.f(x, y))); vals[j * N + i] = v; if (v < lo) lo = v; if (v > hi) hi = v;
+    const v = sample(x, y); vals[j * N + i] = v; if (v < lo) lo = v; if (v > hi) hi = v;
   }
   for (let p = 0; p < N * N; p++) {
     const t = (vals[p] - lo) / (hi - lo || 1), band = Math.abs(((t * 14) % 1) - .5) < .04 ? 18 : 0;

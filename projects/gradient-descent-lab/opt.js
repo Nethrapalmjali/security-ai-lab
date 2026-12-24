@@ -48,6 +48,12 @@ export const SURFACES = {
   }
 };
 
+/** Log-scale the loss above the known minimum so negative valleys stay visible. */
+export function createHeatmapSampler(surface) {
+  const minLoss = Math.min(...surface.minima.map(point => surface.f(...point)));
+  return (x, y) => Math.log1p(Math.max(0, surface.f(x, y) - minLoss));
+}
+
 export const OPTIMIZERS = {
   sgd: { name: 'SGD', color: '#f85149', desc: 'x ← x − η∇f' },
   momentum: { name: 'Momentum', color: '#e3b341', desc: 'v ← βv + ∇f; x ← x − ηv' },

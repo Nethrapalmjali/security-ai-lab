@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { SURFACES, OPTIMIZERS, createOptimizer, numericGrad, run, nearestMinimum } from './opt.js';
+import { SURFACES, OPTIMIZERS, createOptimizer, numericGrad, run, nearestMinimum, createHeatmapSampler } from './opt.js';
 
 // 1. analytic gradients match finite differences on every surface
 for (const [k, S] of Object.entries(SURFACES)) {
@@ -10,6 +10,13 @@ for (const [k, S] of Object.entries(SURFACES)) {
   // gradient ~0 at each listed minimum
   for (const m of S.minima) { const g = S.grad(...m); assert.ok(Math.hypot(...g) < 1e-3, `${k} minimum ${m} grad ${g}`); }
 }
+
+// The saddle has two valleys below zero. Both must be darker than the origin.
+const sample = createHeatmapSampler(SURFACES.saddle);
+assert.ok(sample(0, Math.SQRT2) < sample(0, 1));
+assert.ok(sample(0, 1) < sample(0, 0));
+assert.equal(sample(0, -Math.SQRT2), sample(0, Math.SQRT2));
+assert.equal(createHeatmapSampler(SURFACES.bowl)(2, 1), Math.log1p(12));
 
 // 2. every optimiser has a default lr for every surface
 for (const S of Object.values(SURFACES)) for (const o in OPTIMIZERS) assert.ok(S.lr[o] > 0);
