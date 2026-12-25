@@ -45,6 +45,14 @@ let p = parseCSV('a,b\n1,2\n3,4\nx,5\n6\n');
 assert.deepEqual(p.header, ['a', 'b']); assert.deepEqual(p.rows, [[1, 2], [3, 4]]); assert.equal(p.skipped, 2);
 p = parseCSV('1;2\n3;4'); assert.deepEqual(p.header, ['x1', 'x2']); assert.equal(p.rows.length, 2);
 assert.equal(parseCSV('').rows.length, 0);
+// Missing measurements must not become zero-valued features.
+assert.deepEqual(parseCSV('a,b,c\n0,2,3\n,4,5\n6,  ,7\n8,9,\n10,11,0'), {
+  header: ['a', 'b', 'c'], rows: [[0, 2, 3], [10, 11, 0]], skipped: 3
+});
+// A leading tab is a missing first value, not a header or a narrower dataset.
+assert.deepEqual(parseCSV('\t4\r\n1\t2\r\n3\t\r\n5\t6'), {
+  header: ['x1', 'x2'], rows: [[1, 2], [5, 6]], skipped: 2
+});
 
 // normalize
 const nz = normalize([[0, 5], [10, 5], [5, 5]]);
