@@ -97,17 +97,18 @@ export function threshold(scores, contamination) {
 
 /** Parse numeric CSV text (optional header). Returns {header, rows, skipped}. */
 export function parseCSV(text) {
-  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  // Trim fields after splitting so leading and trailing tabs keep their columns.
+  const lines = text.split(/\r?\n/).filter(l => l.trim());
   if (!lines.length) return { header: [], rows: [], skipped: 0 };
   const split = l => l.split(/[,;\t]/).map(s => s.trim());
-  let first = split(lines[0]);
+  const first = split(lines[0]);
   let header = null, start = 0;
-  if (first.some(v => v === '' || isNaN(Number(v)))) { header = first; start = 1; }
+  if (first.some(v => v !== '' && Number.isNaN(Number(v)))) { header = first; start = 1; }
   const width = first.length;
   const rows = []; let skipped = 0;
   for (let i = start; i < lines.length; i++) {
     const p = split(lines[i]);
-    const nums = p.map(Number);
+    const nums = p.map(v => v === '' ? NaN : Number(v));
     if (p.length !== width || nums.some(v => !Number.isFinite(v))) { skipped++; continue; }
     rows.push(nums);
   }
